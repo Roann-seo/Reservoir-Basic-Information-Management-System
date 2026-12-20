@@ -1,0 +1,23 @@
+{
+    "configurations": [
+        {
+            "name": "Win32",
+            "includePath": [
+                "${workspaceFolder}/**",
+                "D:/梁欣/Dev-Cpp/MinGW32/include",
+                "D:/梁欣/Dev-Cpp/MinGW32/include/c++/10.2.0",
+                "D:/梁欣/Dev-Cpp/MinGW32/include/c++/10.2.0/i686-w64-mingw32",
+                "D:/梁欣/Dev-Cpp/MinGW32/include/c++/10.2.0/backward",
+                "D:/梁欣/Dev-Cpp/MinGW32/lib/gcc/i686-w64-mingw32/10.2.0/include",
+                "D:/梁欣/Dev-Cpp/MinGW32/lib/gcc/i686-w64-mingw32/10.2.0/include-fixed",
+                "D:/梁欣/Dev-Cpp/MinGW32/i686-w64-mingw32/include"
+            ],
+            "defines": [],
+            "compilerPath": "D:/梁欣/Dev-Cpp/MinGW32/bin/g++.exe",
+            "cStandard": "c17",
+            "cppStandard": "c++17",
+            "intelliSenseMode": "windows-gcc-x86"
+        }
+    ],
+    "version": 4
+}
