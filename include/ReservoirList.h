@@ -1,29 +1,36 @@
-#ifndef RESERVOIRLIST_H
-#define RESERVOIRLIST_H
+#ifndef RESERVOIR_LIST_H
+#define RESERVOIR_LIST_H
 
 #include "Reservoir.h"
 
 class ReservoirList {
 private:
-    struct Node {
-        Reservoir data;
-        Node* next;
+    Reservoir* data;
+    int length;
+    int capacity;
 
-        Node(const Reservoir& r)
-            : data(r), next(nullptr) {}
-    };
-
-    Node* head;
+    void expand();
 
 public:
-    ReservoirList();
+    ReservoirList(int initialCapacity = 100);
     ~ReservoirList();
 
-    void add(const Reservoir& r);
+    ReservoirList(const ReservoirList&) = delete;
+    ReservoirList& operator=(const ReservoirList&) = delete;
+
+    int size() const;
+
+    bool add(const Reservoir& r);
     bool remove(int id);
     bool update(int id, const Reservoir& r);
-    Reservoir* find(int id);
-    void display();
+
+    Reservoir* findById(int id);
+    const Reservoir* findById(int id) const;
+
+    const Reservoir& at(int index) const;
+    Reservoir& at(int index);
+
+    void clear();
 };
 
 #endif
