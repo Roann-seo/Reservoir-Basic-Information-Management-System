@@ -1,98 +1,56 @@
-#include <iostream>
+﻿#include <iostream>
 #include "ReservoirList.h"
-#include <windows.h>
-using namespace std;
-
-void printList(const ReservoirList& list) {
-    cout << "当前水库数量：" << list.size() << endl;
-
-    for (int i = 0; i < list.size(); i++) {
-        const Reservoir& r = list.at(i);
-
-        cout << "编号：" << r.id
-            << "，名称：" << r.name
-            << "，流域：" << r.basin
-            << "，总库容：" << r.totalCapacity
-            << "，汛限水位：" << r.floodLimitLevel
-            << "，正常蓄水位：" << r.normalLevel
-            << "，死水位：" << r.deadLevel
-            << "，建成年份：" << r.buildYear
-            << endl;
-    }
-
-    cout << "----------------------------" << endl;
-}
-
+#include "Search.h"
+#include <vector>
+#include <algorithm>
 int main() {
-    SetConsoleOutputCP(CP_UTF8);
-    SetConsoleCP(CP_UTF8);
     ReservoirList list;
 
-    Reservoir r1;
-    r1.id = 1001;
-    r1.name = "丹江口水库";
-    r1.basin = "汉江流域";
-    r1.totalCapacity = 339.1;
-    r1.floodLimitLevel = 157.0;
-    r1.normalLevel = 170.0;
-    r1.deadLevel = 140.0;
-    r1.buildYear = 1973;
+    list.add({1001, "青山水库", "长江流域", 12000.0, 110.5, 105.0, 80.0, 1998});
+    list.add({1002, "白河水库", "黄河流域", 8500.0, 96.2, 90.0, 65.5, 2005});
+    list.add({1003, "青山水库", "长江流域", 9800.0, 102.0, 98.5, 72.0, 2010});
+    list.add({1004, "丹江口水库", "长江流域", 33900.0, 157.0, 145.0, 120.0, 1974});
+    list.add({1005, "密云水库", "海河流域", 4375.0, 160.0, 147.0, 120.0, 1960});
+    list.add({1006, "新安江水库", "钱塘江流域", 22000.0, 108.0, 100.0, 75.0, 1959});
+    list.add({1007, "白河水库", "黄河流域", 6200.0, 88.0, 82.0, 60.0, 2015});
+    list.add({1008, "三峡水库", "长江流域", 39300.0, 175.0, 145.0, 145.0, 2006});
 
-    Reservoir r2;
-    r2.id = 1002;
-    r2.name = "白龟山水库";
-    r2.basin = "淮河流域";
-    r2.totalCapacity = 7.31;
-    r2.floodLimitLevel = 98.0;
-    r2.normalLevel = 103.0;
-    r2.deadLevel = 90.0;
-    r2.buildYear = 1951;
+    // 编号查询
+    Reservoir* r = list.findById(1004);
+    if (r != nullptr) {
+        std::cout << "找到编号：" << r->id
+                    << "，名称：" << r->name << std::endl;
+    } else {
+        std::cout << "未找到编号 1004" << std::endl;
+    }
 
-    cout << "【测试1】新增两条水库" << endl;
-    cout << "添加1001：" << (list.add(r1) ? "成功" : "失败") << endl;
-    cout << "添加1002：" << (list.add(r2) ? "成功" : "失败") << endl;
-    printList(list);
+    if (list.findById(9999) == nullptr) {
+        std::cout << "编号 9999 不存在" << std::endl;
+    }
 
-    cout << "【测试2】添加重复编号1001" << endl;
-    cout << "添加结果：" << (list.add(r1) ? "成功" : "失败") << endl;
-    printList(list);
+    // 转为 vector，供二分查找使用
+    std::vector<Reservoir> data;
+    for (int i = 0; i < list.size(); ++i) {
+        data.push_back(list.at(i));
+    }
 
-    cout << "【测试3】修改1001的信息" << endl;
-    Reservoir newR1 = r1;
-    newR1.name = "丹江口水利枢纽";
-    newR1.totalCapacity = 339.1;
+    // 名称查询
+    int nameIndex = binarySearchByName(data, "青山水库");
+    std::cout << "青山水库排序后下标：" << nameIndex << std::endl;
 
-    cout << "修改结果："
-        << (list.update(1001, newR1) ? "成功" : "失败")
-        << endl;
-    printList(list);
+    if (binarySearchByName(data, "不存在水库") == -1) {
+        std::cout << "不存在的水库名称查询成功" << std::endl;
+    }
 
-    cout << "【测试4】把1001修改成已存在的编号1002" << endl;
-    Reservoir repeatR;
-    repeatR.id = 1002;
-    repeatR.name = "错误数据";
-    repeatR.basin = "测试流域";
+    // 流域查询
+    std::vector<int> basinIndexes =
+        binarySearchByBasin(data, "长江流域");
 
-    cout << "修改结果："
-        << (list.update(1001, repeatR) ? "成功" : "失败")
-        << endl;
-    printList(list);
-
-    cout << "【测试5】删除编号1002" << endl;
-    cout << "删除结果："
-        << (list.remove(1002) ? "成功" : "失败")
-        << endl;
-    printList(list);
-
-    cout << "【测试6】删除不存在的编号9999" << endl;
-    cout << "删除结果："
-        << (list.remove(9999) ? "成功" : "失败")
-        << endl;
-    printList(list);
-
-    cout << "【测试7】清空列表" << endl;
-    list.clear();
-    printList(list);
+    std::cout << "长江流域匹配下标：";
+    for (int index : basinIndexes) {
+        std::cout << index << " ";
+    }
+    std::cout << std::endl;
 
     return 0;
 }

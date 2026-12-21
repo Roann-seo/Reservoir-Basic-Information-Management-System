@@ -5,6 +5,7 @@
 #include <string>
 
 struct Reservoir {
+public:
     int id;                      // 水库编号
     std::string name;            // 水库名称
     std::string basin;           // 所属流域

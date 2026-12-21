@@ -40,20 +40,22 @@ bool FileManager::loadFromFile(ReservoirList& list, const string& filePath)
         }
 
         Reservoir r;
-        r.id = f[0];
+        r.id = stoi(f[0]);
         r.name = f[1];
         r.basin = f[2];
-        r.capacity = stod(f[3]);
-        r.waterLevel = stod(f[4]);
-        r.maxLevel = stod(f[5]);
-        r.floodLimit = stod(f[6]);
+        r.totalCapacity = stod(f[3]);
+        r.floodLimitLevel = stod(f[4]);
+        r.normalLevel = stod(f[5]);
+        r.deadLevel = stod(f[6]);
         r.buildYear = stoi(f[7]);
 
         list.add(r);
     }
+
     fin.close();
     return true;
 }
+
 
 bool FileManager::saveToFile(const ReservoirList& list, const string& filePath)
 {
@@ -67,16 +69,18 @@ bool FileManager::saveToFile(const ReservoirList& list, const string& filePath)
     int cnt = list.size();
     for (int i = 0; i < cnt; ++i)
     {
-        Reservoir r = list.get(i);
+        const Reservoir& r = list.at(i);
+
         fout << r.id << "|"
             << r.name << "|"
             << r.basin << "|"
-            << r.capacity << "|"
-            << r.waterLevel << "|"
-            << r.maxLevel << "|"
-            << r.floodLimit << "|"
+            << r.totalCapacity << "|"
+            << r.floodLimitLevel << "|"
+            << r.normalLevel << "|"
+            << r.deadLevel << "|"
             << r.buildYear << "\n";
     }
+
     fout.close();
     return true;
 }
