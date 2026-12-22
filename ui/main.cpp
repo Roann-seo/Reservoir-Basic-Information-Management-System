@@ -53,7 +53,7 @@ int main() {
             doShowAll(list);
             break;
         case 3:
-            doQueryById(list);
+            doQueryById(list,ht);
             break;
         case 4:
             doQueryByName(list);
