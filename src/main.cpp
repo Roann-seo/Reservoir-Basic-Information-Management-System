@@ -1,98 +1,59 @@
-#include <iostream>
+﻿#include <iostream>
+#include <vector>
 #include "ReservoirList.h"
-#include <windows.h>
-using namespace std;
+#include "HashTable.h"
+#include "Search.h"
+#include "Sort.h"
 
-void printList(const ReservoirList& list) {
-    cout << "当前水库数量：" << list.size() << endl;
-
-    for (int i = 0; i < list.size(); i++) {
-        const Reservoir& r = list.at(i);
-
-        cout << "编号：" << r.id
-            << "，名称：" << r.name
-            << "，流域：" << r.basin
-            << "，总库容：" << r.totalCapacity
-            << "，汛限水位：" << r.floodLimitLevel
-            << "，正常蓄水位：" << r.normalLevel
-            << "，死水位：" << r.deadLevel
-            << "，建成年份：" << r.buildYear
-            << endl;
-    }
-
-    cout << "----------------------------" << endl;
-}
-
+// 独立测试程序：验证顺序表、哈希查找、折半查找、排序各模块
 int main() {
-    SetConsoleOutputCP(CP_UTF8);
-    SetConsoleCP(CP_UTF8);
     ReservoirList list;
 
-    Reservoir r1;
-    r1.id = 1001;
-    r1.name = "丹江口水库";
-    r1.basin = "汉江流域";
-    r1.totalCapacity = 339.1;
-    r1.floodLimitLevel = 157.0;
-    r1.normalLevel = 170.0;
-    r1.deadLevel = 140.0;
-    r1.buildYear = 1973;
+    list.add({1001, "青山水库", "长江流域", 12000.0, 110.5, 105.0, 80.0, 1998});
+    list.add({1002, "白河水库", "黄河流域", 8500.0, 96.2, 90.0, 65.5, 2005});
+    list.add({1003, "青山水库", "长江流域", 9800.0, 102.0, 98.5, 72.0, 2010});
+    list.add({1004, "丹江口水库", "长江流域", 33900.0, 157.0, 145.0, 120.0, 1974});
+    list.add({1005, "密云水库", "海河流域", 4375.0, 160.0, 147.0, 120.0, 1960});
+    list.add({1006, "新安江水库", "钱塘江流域", 22000.0, 108.0, 100.0, 75.0, 1959});
+    list.add({1007, "白河水库", "黄河流域", 6200.0, 88.0, 82.0, 60.0, 2015});
+    list.add({1008, "三峡水库", "长江流域", 39300.0, 175.0, 145.0, 145.0, 2006});
 
-    Reservoir r2;
-    r2.id = 1002;
-    r2.name = "白龟山水库";
-    r2.basin = "淮河流域";
-    r2.totalCapacity = 7.31;
-    r2.floodLimitLevel = 98.0;
-    r2.normalLevel = 103.0;
-    r2.deadLevel = 90.0;
-    r2.buildYear = 1951;
+    // 转为 vector
+    std::vector<Reservoir> data;
+    for (int i = 0; i < list.size(); ++i) {
+        data.push_back(list.at(i));
+    }
 
-    cout << "【测试1】新增两条水库" << endl;
-    cout << "添加1001：" << (list.add(r1) ? "成功" : "失败") << endl;
-    cout << "添加1002：" << (list.add(r2) ? "成功" : "失败") << endl;
-    printList(list);
+    // 哈希查找（按编号）
+    HashTable table;
+    table.build(data);
+    int idx = table.find(1004);
+    if (idx >= 0)
+        std::cout << "哈希查找编号 1004 -> " << data[idx].name << std::endl;
+    else
+        std::cout << "哈希查找未找到 1004" << std::endl;
 
-    cout << "【测试2】添加重复编号1001" << endl;
-    cout << "添加结果：" << (list.add(r1) ? "成功" : "失败") << endl;
-    printList(list);
+    // 折半查找（按名称）
+    std::vector<Reservoir> byName = binarySearchByName(data, "青山水库");
+    std::cout << "折半查找「青山水库」匹配：" << byName.size() << " 座" << std::endl;
 
-    cout << "【测试3】修改1001的信息" << endl;
-    Reservoir newR1 = r1;
-    newR1.name = "丹江口水利枢纽";
-    newR1.totalCapacity = 339.1;
+    // 折半查找（按流域）
+    std::vector<Reservoir> byBasin = binarySearchByBasin(data, "长江流域");
+    std::cout << "折半查找「长江流域」匹配：" << byBasin.size() << " 座" << std::endl;
 
-    cout << "修改结果："
-        << (list.update(1001, newR1) ? "成功" : "失败")
-        << endl;
-    printList(list);
+    // 快速排序（按总库容降序）
+    std::vector<Reservoir> byCapacity = data;
+    quickSortByCapacity(byCapacity);
+    std::cout << "快排降序后库容：";
+    for (const auto& r : byCapacity) std::cout << r.totalCapacity << " ";
+    std::cout << std::endl;
 
-    cout << "【测试4】把1001修改成已存在的编号1002" << endl;
-    Reservoir repeatR;
-    repeatR.id = 1002;
-    repeatR.name = "错误数据";
-    repeatR.basin = "测试流域";
-
-    cout << "修改结果："
-        << (list.update(1001, repeatR) ? "成功" : "失败")
-        << endl;
-    printList(list);
-
-    cout << "【测试5】删除编号1002" << endl;
-    cout << "删除结果："
-        << (list.remove(1002) ? "成功" : "失败")
-        << endl;
-    printList(list);
-
-    cout << "【测试6】删除不存在的编号9999" << endl;
-    cout << "删除结果："
-        << (list.remove(9999) ? "成功" : "失败")
-        << endl;
-    printList(list);
-
-    cout << "【测试7】清空列表" << endl;
-    list.clear();
-    printList(list);
+    // 归并排序（按建成年份升序）
+    std::vector<Reservoir> byYear = data;
+    mergeSortByYear(byYear);
+    std::cout << "归并升序后年份：";
+    for (const auto& r : byYear) std::cout << r.buildYear << " ";
+    std::cout << std::endl;
 
     return 0;
 }

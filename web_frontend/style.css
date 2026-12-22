@@ -1,0 +1,378 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Microsoft Yahei", sans-serif;
+}
+
+body {
+    background-color: #f0f7fc;
+    padding-bottom: 80px; /* 给底部导航留出位置 */
+}
+/* 顶部横幅 */
+/* ===== 顶部轮播 ===== */
+.top-banner {
+    height: 340px;
+    padding-left: 56px;
+    background: none; /* 覆盖 style.css 里那张固定背景图 */
+    overflow: hidden;
+}
+
+.slides {
+    position: absolute;
+    inset: 0;
+}
+
+.slide {
+    position: absolute;
+    inset: 0;
+    background-size: cover, cover;
+    background-position: center, center;
+    background-repeat: no-repeat;
+    opacity: 0;
+    transition: opacity 1s ease;
+    transform: scale(1.02);
+}
+
+    .slide.active {
+        opacity: 1;
+    }
+
+.banner-mask {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(90deg, rgba(2,20,40,.75) 0%, rgba(2,20,40,.25) 60%, rgba(2,20,40,.05) 100%);
+}
+
+.banner-text, .banner-top {
+    position: relative;
+    z-index: 2;
+}
+
+    .banner-text h1 {
+        font-size: 38px;
+        letter-spacing: 2px;
+    }
+
+    .banner-text p {
+        font-size: 16px;
+        opacity: .92;
+        margin-top: 10px;
+    }
+/* 轮播小圆点 */
+.dots {
+    position: absolute;
+    left: 56px;
+    bottom: 26px;
+    z-index: 2;
+    display: flex;
+    gap: 10px;
+}
+
+.dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.45);
+    cursor: pointer;
+    transition: all .3s;
+}
+
+    .dot.active {
+        background: #fff;
+        width: 26px;
+        border-radius: 6px;
+    }
+
+.top-banner {
+    width: 100%;
+    height: 260px;
+    background: url("./img/reservoir-banner.jpg") center/cover;
+    display: flex;
+    align-items: center;
+    padding-left: 40px;
+    color: #fff;
+    position: relative;
+}
+
+    .top-banner::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: rgba(0,50,90,0.45);
+    }
+
+.banner-text {
+    z-index: 1;
+}
+
+    .banner-text h1 {
+        font-size: 34px;
+        margin-bottom: 8px;
+    }
+
+    .banner-text p {
+        font-size: 16px;
+        opacity: 0.9;
+    }
+
+/* 图标功能导航区 网格4宫格 */
+.func-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    padding: 20px 24px;
+}
+
+.func-item {
+    background: #fff;
+    border-radius: 14px;
+    padding: 18px 8px;
+    text-align: center;
+    box-shadow: 0 2px 10px #00000012;
+    cursor: pointer;
+}
+
+.icon-box {
+    width: 46px;
+    height: 46px;
+    margin: 0 auto 8px;
+    background: #e6f4ff;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+}
+
+/* 通用板块容器（对应各个卡片区块） */
+.block-wrap {
+    margin: 0 24px 20px;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 2px 10px #00000012;
+    overflow: hidden;
+}
+
+.block-title {
+    display: flex;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.more-btn {
+    color: #0284c7;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.card-content {
+    padding: 18px 20px;
+}
+
+/* 表格美化 */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid #e5e7eb;
+    padding: 10px;
+    text-align: center;
+}
+
+th {
+    background: #f0f7fc;
+    color: #0c4a6e;
+}
+
+.warn-row {
+    background: #fff2f2;
+}
+
+/* 底部tab导航 */
+.bottom-tab {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    background: #fff;
+    border-top: 1px solid #ddd;
+    height: 64px;
+}
+
+.tab-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+}
+
+    .tab-item.active {
+        color: #0284c7;
+        font-weight: bold;
+    }
+
+/* 弹窗样式，登录、新增修改弹窗 */
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 99;
+}
+
+.modal-content {
+    background: white;
+    padding: 24px;
+    border-radius: 12px;
+    width: 420px;
+}
+/* ===== 登录界面 ===== */
+.login-shell {
+    display: flex;
+    width: 820px;
+    max-width: 94vw;
+    min-height: 420px;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 30px 70px rgba(0,0,0,.4);
+}
+
+.login-left {
+    flex: 1.1;
+    padding: 48px 40px;
+    color: #fff;
+    background: url("./img/banner1.jpg") center/cover no-repeat, linear-gradient(150deg,#0c4a6e,#0284c7);
+    position: relative;
+}
+
+    .login-left::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(160deg, rgba(3,25,45,.82), rgba(3,60,100,.55));
+    }
+
+    .login-left > * {
+        position: relative;
+        z-index: 1;
+    }
+
+.logo-mark {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: rgba(255,255,255,.18);
+    border: 1px solid rgba(255,255,255,.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 26px;
+}
+
+.login-left h2 {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.login-left .en {
+    font-size: 12px;
+    letter-spacing: 1px;
+    opacity: .75;
+    margin-bottom: 30px;
+}
+
+.login-left ul {
+    list-style: none;
+    font-size: 14px;
+    line-height: 2.2;
+    opacity: .9;
+}
+
+    .login-left ul li::before {
+        content: "·";
+        margin-right: 8px;
+        font-weight: bold;
+    }
+
+.login-right {
+    flex: 1;
+    padding: 54px 42px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+    .login-right h3 {
+        font-size: 20px;
+        color: #0c4a6e;
+        margin-bottom: 26px;
+    }
+
+.field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid #dbe3ea;
+    border-radius: 10px;
+    padding: 0 14px;
+    margin-bottom: 16px;
+    background: #f8fafc;
+}
+
+    .field:focus-within {
+        border-color: #0284c7;
+        background: #fff;
+        box-shadow: 0 0 0 3px #0284c733;
+    }
+
+    .field span {
+        font-size: 16px;
+        opacity: .6;
+    }
+
+    .field input {
+        flex: 1;
+        border: none;
+        outline: none;
+        background: transparent;
+        padding: 13px 0;
+        font-size: 14px;
+    }
+
+.login-btn {
+    width: 100%;
+    padding: 13px;
+    border-radius: 10px;
+    font-size: 16px;
+    letter-spacing: 4px;
+    background: linear-gradient(135deg,#0284c7,#0ea5e9);
+    box-shadow: 0 8px 20px rgba(2,132,199,.35);
+}
+
+    .login-btn:hover {
+        background: linear-gradient(135deg,#0369a1,#0284c7);
+    }
+
+.login-right .tip {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+@media (max-width: 760px) {
+    .login-left {
+        display: none;
+    }
+}

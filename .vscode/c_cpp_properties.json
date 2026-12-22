@@ -4,6 +4,7 @@
             "name": "Win32",
             "includePath": [
                 "${workspaceFolder}/**",
+                "${workspaceFolder}/include",
                 "D:/梁欣/Dev-Cpp/MinGW32/include",
                 "D:/梁欣/Dev-Cpp/MinGW32/include/c++/10.2.0",
                 "D:/梁欣/Dev-Cpp/MinGW32/include/c++/10.2.0/i686-w64-mingw32",
