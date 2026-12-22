@@ -1,10 +1,13 @@
 ﻿#include "Menu.h"
 #include <iostream>
+#include "ReservoirList.h"
+#include "HashTable.h"
 using namespace std;
 
 int main()
 {
     ReservoirList list;
+    HashTable ht;
     int op;
 
     while (true)
@@ -16,19 +19,25 @@ int main()
         switch (op)
         {
         case 1:
-            doAdd(list);
+            doAdd(list,ht);
             break;
         case 2:
             doShowAll(list);
             break;
         case 3:
-            doQueryById(list);
+            doQueryById(list,ht);
             break;
         case 4:
             doUpdate(list);
             break;
         case 5:
-            doDelete(list);
+            doDelete(list,ht);
+            break;
+        case 6: 
+            doQueryByName(list); 
+            break;
+        case 7:
+            doQueryByBasin(list);
             break;
         case 0:
             cout << "退出系统\n";
