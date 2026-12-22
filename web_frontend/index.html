@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>水库基础资料管理系统</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- 登录弹窗 -->
+<div id="loginModal" class="modal">
+  <div class="modal-box">
+    <h3>系统登录</h3>
+    <label>账号：<input id="user" type="text"></label>
+    <label>密码：<input id="pwd" type="password"></label>
+    <button id="btnLogin">登录</button>
+  </div>
+</div>
+
+<div class="container" id="mainWrap" style="display:none;">
+  <h1>水库基础资料管理系统</h1>
+  <div class="info-bar">当前角色：<span id="roleText">未登录</span></div>
+
+  <div class="toolbar">
+    <button id="btnLoad">加载文件</button>
+    <button id="btnSave">保存文件</button>
+    <button id="btnWarning">汛限水位预警</button>
+    <button id="btnStat">统计信息</button>
+  </div>
+
+  <!-- 录入/修改表单 -->
+  <div class="panel">
+    <h3>水库档案录入 / 修改</h3>
+    <div class="form-row">
+      <input id="f-id" placeholder="编号">
+      <input id="f-name" placeholder="水库名称">
+      <input id="f-basin" placeholder="所属流域">
+      <input id="f-cap" placeholder="总库容">
+      <input id="f-flood" placeholder="汛限水位">
+      <input id="f-normal" placeholder="正常蓄水位">
+      <input id="f-dead" placeholder="死水位">
+      <input id="f-year" placeholder="建成年份">
+      <button id="btnAdd">新增</button>
+      <button id="btnUpdate">修改</button>
+    </div>
+  </div>
+
+  <!-- 查询区 -->
+  <div class="panel">
+    <h3>查询</h3>
+    <div>
+      <button id="searchById">按编号哈希查找</button>
+      <input id="sid" placeholder="输入编号">
+    </div>
+    <div>
+      <select id="searchType">
+        <option value="name">按名称折半查找</option>
+        <option value="basin">按流域折半查找</option>
+      </select>
+      <input id="skey" placeholder="关键词">
+      <button id="btnSearch">查询</button>
+      <button id="btnReset">重置列表</button>
+    </div>
+  </div>
+
+  <!-- 排序 -->
+  <div class="panel">
+    <h3>排序</h3>
+    <button data-sort="capacity_desc">总库容降序</button>
+    <button data-sort="year_asc">建成年份升序</button>
+  </div>
+
+  <!-- 报表导出 -->
+  <div class="panel">
+    <h3>流域报表导出</h3>
+    <input id="expBasin" placeholder="流域名称">
+    <button id="btnExport">导出文本报表</button>
+  </div>
+
+  <!-- 表格 -->
+  <div class="panel">
+    <h3>水库列表</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>编号</th><th>名称</th><th>流域</th><th>总库容</th>
+          <th>汛限水位</th><th>正常蓄水位</th><th>死水位</th><th>建成年份</th><th>操作</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
