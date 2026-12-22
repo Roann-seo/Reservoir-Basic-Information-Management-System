@@ -1,21 +1,29 @@
 ﻿#include "Menu.h"
 #include <iostream>
 #include <limits>
+#include <vector>
+#include <string>
+#include "HashTable.h"
+vector<int> binarySearchByName(const ReservoirList& list, string name);
+vector<int> binarySearchByBasin(const ReservoirList& list, string basin);
 using namespace std;
 void showMainMenu()
 {
-    cout << "====================================\n";
-    cout << "        水库基础信息管理系统\n";
-    cout << "====================================\n";
+    cout << "=============================================\n";
+    cout << "      水库基础信息管理系统\n";
+    cout << "=============================================\n";
     cout << "1. 添加水库信息\n";
     cout << "2. 显示全部水库\n";
     cout << "3. 按编号查询水库\n";
     cout << "4. 修改水库信息\n";
     cout << "5. 删除水库信息\n";
+    cout << "6. 按名称查询水库\n";
+    cout << "7. 按流域查询水库\n";
     cout << "0. 退出系统\n";
-    cout << "====================================\n";
+    cout << "=============================================\n";
     cout << "请输入操作编号：";
 }
+
 Reservoir inputReservoir()
 {
     Reservoir r{};
@@ -77,16 +85,19 @@ void doShowAll(ReservoirList& list)
         printReservoir(*p);
     }
 }
-void doQueryById(ReservoirList& list)
+void doQueryById(ReservoirList& list, HashTable& ht)
 {
     int id;
     cout << "请输入要查询的水库编号：";
     cin >> id;
-    const Reservoir* p = list.findById(id);
-    if (p)
-        printReservoir(*p);
-    else
+    int idx = ht.find(id);
+    if (idx == -1)
+    {
         cout << "未找到该编号水库\n";
+        return;
+    }
+    const Reservoir* p = &list.at(idx);
+    printReservoir(*p);
 }
 void doUpdate(ReservoirList& list)
 {
@@ -113,3 +124,43 @@ void doDelete(ReservoirList& list)
     else
         cout << "❌ 删除失败，不存在该编号\n";
 }
+void doQueryByName(ReservoirList& list)
+{
+    string name;
+    cout << "请输入水库名称：";
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    getline(cin, name);
+
+    vector<int> res = binarySearchByName(list, name);
+    if (res.empty())
+    {
+        cout << "未找到匹配名称的水库！\n";
+        return;
+    }
+    for (int i : res)
+    {
+        const Reservoir& r = list.at(i);
+        printReservoir(r);
+    }
+}
+
+void doQueryByBasin(ReservoirList& list)
+{
+    string basin;
+    cout << "请输入所属流域：";
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    getline(cin, basin);
+
+    vector<int> res = binarySearchByBasin(list, basin);
+    if (res.empty())
+    {
+        cout << "未找到该流域的水库！\n";
+        return;
+    }
+    for (int i : res)
+    {
+        const Reservoir& r = list.at(i);
+        printReservoir(r);
+    }
+}
+
