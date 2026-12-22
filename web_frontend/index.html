@@ -1,95 +1,399 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<title>水库基础资料管理系统</title>
-<link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>水库信息管理系统</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* 横幅兜底：没有图片文件时用渐变，标题不会看不见 */
+        .top-banner {
+            background: url("./img/reservoir-banner.jpg") center/cover no-repeat, linear-gradient(135deg,#0c4a6e,#0284c7);
+        }
+
+        body {
+            color: #1f2937;
+        }
+
+        .banner-top {
+            position: absolute;
+            right: 24px;
+            top: 24px;
+            z-index: 2;
+            background: rgba(255,255,255,.18);
+            color: #fff;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+        /* 统计卡片 */
+        .stat-row {
+            display: grid;
+            grid-template-columns: repeat(4,1fr);
+            gap: 14px;
+            margin: -40px 24px 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .stat-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 16px 18px;
+            box-shadow: 0 6px 18px #0c4a6e1f;
+        }
+
+            .stat-card .num {
+                font-size: 26px;
+                font-weight: bold;
+                color: #0284c7;
+            }
+
+            .stat-card .label {
+                font-size: 13px;
+                color: #6b7280;
+                margin-top: 4px;
+            }
+        /* 按钮 */
+        button {
+            border: none;
+            border-radius: 8px;
+            padding: 9px 16px;
+            cursor: pointer;
+            background: #0284c7;
+            color: #fff;
+            font-size: 14px;
+        }
+
+            button:hover {
+                background: #0369a1;
+            }
+
+        .btn-ghost {
+            background: #fff;
+            color: #0284c7;
+            border: 1px solid #bae6fd;
+        }
+
+            .btn-ghost:hover {
+                background: #e0f2fe;
+            }
+
+        .btn-success {
+            background: #16a34a;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+        }
+
+        .btn-mini {
+            padding: 4px 10px;
+            font-size: 12px;
+            border-radius: 6px;
+        }
+        /* 输入框 */
+        input, select {
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            background: #fff;
+        }
+
+            input:focus {
+                border-color: #0284c7;
+                box-shadow: 0 0 0 3px #0284c733;
+            }
+
+        .search-line {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+            .search-line input {
+                flex: 1;
+                min-width: 200px;
+            }
+        /* 表格 */
+        .table-scroll {
+            overflow-x: auto;
+        }
+
+        tbody tr:hover {
+            background: #f8fbff;
+        }
+
+        .empty {
+            color: #9ca3af;
+            padding: 24px 0 !important;
+        }
+        /* 预警条目 */
+        .warn-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: #fff5f5;
+            border-left: 4px solid #dc2626;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+            .warn-item b {
+                color: #b91c1c;
+            }
+        /* 弹窗 */
+        .modal {
+            display: none;
+        }
+
+            .modal.show {
+                display: flex;
+            }
+
+        .modal-box {
+            background: #fff;
+            border-radius: 16px;
+            padding: 26px 28px;
+            width: 520px;
+            max-width: 92vw;
+            box-shadow: 0 20px 50px #00000033;
+        }
+
+            .modal-box h3 {
+                margin-bottom: 18px;
+                color: #0c4a6e;
+            }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px 14px;
+        }
+
+            .form-grid label {
+                font-size: 13px;
+                color: #475569;
+                display: block;
+                margin-bottom: 4px;
+            }
+
+            .form-grid input {
+                width: 100%;
+            }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        /* 登录框 */
+        .login-box {
+            width: 380px;
+            text-align: center;
+        }
+
+            .login-box h2 {
+                color: #0c4a6e;
+                margin-bottom: 6px;
+            }
+
+            .login-box p {
+                color: #6b7280;
+                font-size: 13px;
+                margin-bottom: 20px;
+            }
+
+            .login-box input {
+                width: 100%;
+                margin-bottom: 12px;
+            }
+
+            .login-box button {
+                width: 100%;
+            }
+
+        .tip {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-top: 12px;
+        }
+    </style>
 </head>
 <body>
-<!-- 登录弹窗 -->
-<div id="loginModal" class="modal">
-  <div class="modal-box">
-    <h3>系统登录</h3>
-    <label>账号：<input id="user" type="text"></label>
-    <label>密码：<input id="pwd" type="password"></label>
-    <button id="btnLogin">登录</button>
-  </div>
-</div>
 
-<div class="container" id="mainWrap" style="display:none;">
-  <h1>水库基础资料管理系统</h1>
-  <div class="info-bar">当前角色：<span id="roleText">未登录</span></div>
-
-  <div class="toolbar">
-    <button id="btnLoad">加载文件</button>
-    <button id="btnSave">保存文件</button>
-    <button id="btnWarning">汛限水位预警</button>
-    <button id="btnStat">统计信息</button>
-  </div>
-
-  <!-- 录入/修改表单 -->
-  <div class="panel">
-    <h3>水库档案录入 / 修改</h3>
-    <div class="form-row">
-      <input id="f-id" placeholder="编号">
-      <input id="f-name" placeholder="水库名称">
-      <input id="f-basin" placeholder="所属流域">
-      <input id="f-cap" placeholder="总库容">
-      <input id="f-flood" placeholder="汛限水位">
-      <input id="f-normal" placeholder="正常蓄水位">
-      <input id="f-dead" placeholder="死水位">
-      <input id="f-year" placeholder="建成年份">
-      <button id="btnAdd">新增</button>
-      <button id="btnUpdate">修改</button>
+    <!-- 登录弹窗，默认显示 -->
+    <div class="modal show" id="loginModal">
+        <div class="login-shell">
+            <div class="login-left">
+                <div class="logo-mark">水</div>
+                <h2>水库信息管理系统</h2>
+                <p class="en">Reservoir Information Management</p>
+                <ul>
+                    <li>情系水利，自强不息</li>
+                   
+                </ul>
+            </div>
+            <div class="login-right">
+                <h3>账号登录</h3>
+                <div class="field">
+                    <span>👤</span>
+                    <input id="user" placeholder="请输入账号">
+                </div>
+                <div class="field">
+                    <span>🔒</span>
+                    <input id="pwd" type="password" placeholder="请输入密码">
+                </div>
+                <button class="login-btn" onclick="doLogin()">登 录</button>
+                <div class="tip">管理员 admin / 123456　　查看者 viewer / 123</div>
+            </div>
+        </div>
     </div>
-  </div>
 
-  <!-- 查询区 -->
-  <div class="panel">
-    <h3>查询</h3>
-    <div>
-      <button id="searchById">按编号哈希查找</button>
-      <input id="sid" placeholder="输入编号">
+
+    <!-- 主页面，登录成功后显示 -->
+    <div id="mainWrap" style="display:none">
+
+        <!-- 顶部横幅 -->
+        <section class="top-banner">
+            <div class="slides">
+                <div class="slide active" style="background-image:url('img/banner1.jpg'),linear-gradient(135deg,#0c4a6e,#0284c7)"></div>
+                <div class="slide" style="background-image:url('img/banner2.jpg'),linear-gradient(135deg,#075985,#0ea5e9)"></div>
+                <div class="slide" style="background-image:url('img/banner3.jpg'),linear-gradient(135deg,#134e4a,#0d9488)"></div>
+            </div>
+            <div class="banner-mask"></div>
+            <div class="banner-top">当前角色：<span id="roleText">-</span></div>
+            <div class="banner-text">
+                <h1>水库信息管理系统</h1>
+                <p>聚焦水利建设　服务水库运维管理</p>
+            </div>
+            <div class="dots">
+                <span class="dot active" onclick="goSlide(0)"></span>
+                <span class="dot" onclick="goSlide(1)"></span>
+                <span class="dot" onclick="goSlide(2)"></span>
+            </div>
+        </section>
+
+
+        <!-- 统计卡片 -->
+        <section class="stat-row">
+            <div class="stat-card"><div class="num" id="statTotal">0</div><div class="label">水库总数</div></div>
+            <div class="stat-card"><div class="num" id="statBasin">0</div><div class="label">涉及流域</div></div>
+            <div class="stat-card"><div class="num" id="statBig">0</div><div class="label">大型水库</div></div>
+            <div class="stat-card"><div class="num" id="statWarn">0</div><div class="label">预警水库</div></div>
+        </section>
+
+        <!-- 功能入口 -->
+        <section class="func-nav">
+            <div class="func-item" onclick="goSearch()"><div class="icon-box">🔍</div><span>水库查询</span></div>
+            <div class="func-item" id="navAdd" onclick="openAddModal()"><div class="icon-box">➕</div><span>新增水库</span></div>
+            <div class="func-item" onclick="goWarning()"><div class="icon-box">⚠️</div><span>水位预警</span></div>
+            <div class="func-item" onclick="exportCSV(tableData,'水库清单')"><div class="icon-box">📊</div><span>报表导出</span></div>
+        </section>
+
+        <!-- 检索区 -->
+        <section class="block-wrap" id="blockSearch">
+            <div class="block-title">
+                <h3>水库数据检索</h3>
+                <span class="more-btn" onclick="loadAllData()">查看全部 &gt;</span>
+            </div>
+            <div class="card-content">
+                <div class="search-line">
+                    <input id="searchKey" placeholder="输入名称 / 流域 / 编号关键词，支持模糊查找">
+                    <button onclick="searchReservoir()">关键词搜索</button>
+                    <input id="searchId" placeholder="精确编号" style="max-width:120px">
+                    <button class="btn-ghost" onclick="searchById()">哈希查编号</button>
+                    <button class="btn-ghost" onclick="doSort('capacity_desc')">库容降序</button>
+                    <button class="btn-ghost" onclick="doSort('year_asc')">年份升序</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 清单表格 -->
+        <section class="block-wrap">
+            <div class="block-title">
+                <h3>水库清单</h3>
+                <span class="more-btn" onclick="exportCSV(tableData,'当前清单')">导出当前表格</span>
+            </div>
+            <div class="card-content table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>编号</th>
+                            <th>名称</th>
+                            <th>流域</th>
+                            <th>总库容</th>
+                            <th>汛限水位</th>
+                            <th>正常蓄水位</th>
+                            <th>死水位</th>
+                            <th>建成年份</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 预警 -->
+        <section class="block-wrap" id="blockWarn">
+            <div class="block-title">
+                <h3>水位预警记录</h3>
+                <span class="more-btn" onclick="loadWarning()">刷新 &gt;</span>
+            </div>
+            <div class="card-content" id="warnBox">点击右上角“刷新”查看预警</div>
+        </section>
+
+        <!-- 报表导出 -->
+        <section class="block-wrap">
+            <div class="block-title"><h3>流域报表导出</h3></div>
+            <div class="card-content">
+                <div class="search-line">
+                    <input id="expBasin" placeholder="输入流域名称，如 淮河流域">
+                    <button class="btn-success" onclick="exportBasin()">导出该流域报表</button>
+                    <button class="btn-ghost" onclick="exportCSV(allData,'全部水库报表')">导出全部</button>
+                    <button class="btn-ghost" onclick="loadFile()">从文件加载</button>
+                    <button class="btn-ghost" onclick="saveFile()">保存到文件</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 底部导航 -->
+        <footer class="bottom-tab">
+            <div class="tab-item active">首页</div>
+            <div class="tab-item" onclick="goSearch()">数据管理</div>
+            <div class="tab-item" onclick="goWarning()">预警中心</div>
+            <div class="tab-item" onclick="location.reload()">重新登录</div>
+        </footer>
     </div>
-    <div>
-      <select id="searchType">
-        <option value="name">按名称折半查找</option>
-        <option value="basin">按流域折半查找</option>
-      </select>
-      <input id="skey" placeholder="关键词">
-      <button id="btnSearch">查询</button>
-      <button id="btnReset">重置列表</button>
+
+    <!-- 新增/修改弹窗 -->
+    <div class="modal" id="formModal">
+        <div class="modal-box">
+            <h3 id="formTitle">新增水库</h3>
+            <div class="form-grid">
+                <div><label>水库编号</label><input id="f-id" placeholder="如 1010"></div>
+                <div><label>水库名称</label><input id="f-name" placeholder="如 测试水库"></div>
+                <div><label>所属流域</label><input id="f-basin" placeholder="如 淮河流域"></div>
+                <div><label>总库容（亿m³）</label><input id="f-cap" placeholder="如 2.5"></div>
+                <div><label>汛限水位（m）</label><input id="f-flood" placeholder="如 100"></div>
+                <div><label>正常蓄水位（m）</label><input id="f-normal" placeholder="如 110"></div>
+                <div><label>死水位（m）</label><input id="f-dead" placeholder="如 90"></div>
+                <div><label>建成年份</label><input id="f-year" placeholder="如 2020"></div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-ghost" onclick="closeForm()">取消</button>
+                <button onclick="submitForm()">保存</button>
+            </div>
+        </div>
     </div>
-  </div>
 
-  <!-- 排序 -->
-  <div class="panel">
-    <h3>排序</h3>
-    <button data-sort="capacity_desc">总库容降序</button>
-    <button data-sort="year_asc">建成年份升序</button>
-  </div>
-
-  <!-- 报表导出 -->
-  <div class="panel">
-    <h3>流域报表导出</h3>
-    <input id="expBasin" placeholder="流域名称">
-    <button id="btnExport">导出文本报表</button>
-  </div>
-
-  <!-- 表格 -->
-  <div class="panel">
-    <h3>水库列表</h3>
-    <table>
-      <thead>
-        <tr>
-          <th>编号</th><th>名称</th><th>流域</th><th>总库容</th>
-          <th>汛限水位</th><th>正常蓄水位</th><th>死水位</th><th>建成年份</th><th>操作</th>
-        </tr>
-      </thead>
-      <tbody id="tableBody"></tbody>
-    </table>
-  </div>
-</div>
-<script src="app.js"></script>
+    <script src="app.js"></script>
 </body>
 </html>
