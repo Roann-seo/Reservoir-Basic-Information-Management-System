@@ -1,8 +1,11 @@
 ﻿#include <iostream>
-#include "ReservoirList.h"
-#include "Search.h"
 #include <vector>
-#include <algorithm>
+#include "ReservoirList.h"
+#include "HashTable.h"
+#include "Search.h"
+#include "Sort.h"
+
+// 独立测试程序：验证顺序表、哈希查找、折半查找、排序各模块
 int main() {
     ReservoirList list;
 
@@ -15,41 +18,41 @@ int main() {
     list.add({1007, "白河水库", "黄河流域", 6200.0, 88.0, 82.0, 60.0, 2015});
     list.add({1008, "三峡水库", "长江流域", 39300.0, 175.0, 145.0, 145.0, 2006});
 
-    // 编号查询
-    Reservoir* r = list.findById(1004);
-    if (r != nullptr) {
-        std::cout << "找到编号：" << r->id
-                    << "，名称：" << r->name << std::endl;
-    } else {
-        std::cout << "未找到编号 1004" << std::endl;
-    }
-
-    if (list.findById(9999) == nullptr) {
-        std::cout << "编号 9999 不存在" << std::endl;
-    }
-
-    // 转为 vector，供二分查找使用
+    // 转为 vector
     std::vector<Reservoir> data;
     for (int i = 0; i < list.size(); ++i) {
         data.push_back(list.at(i));
     }
 
-    // 名称查询
-    int nameIndex = binarySearchByName(data, "青山水库");
-    std::cout << "青山水库排序后下标：" << nameIndex << std::endl;
+    // 哈希查找（按编号）
+    HashTable table;
+    table.build(data);
+    int idx = table.find(1004);
+    if (idx >= 0)
+        std::cout << "哈希查找编号 1004 -> " << data[idx].name << std::endl;
+    else
+        std::cout << "哈希查找未找到 1004" << std::endl;
 
-    if (binarySearchByName(data, "不存在水库") == -1) {
-        std::cout << "不存在的水库名称查询成功" << std::endl;
-    }
+    // 折半查找（按名称）
+    std::vector<Reservoir> byName = binarySearchByName(data, "青山水库");
+    std::cout << "折半查找「青山水库」匹配：" << byName.size() << " 座" << std::endl;
 
-    // 流域查询
-    std::vector<int> basinIndexes =
-        binarySearchByBasin(data, "长江流域");
+    // 折半查找（按流域）
+    std::vector<Reservoir> byBasin = binarySearchByBasin(data, "长江流域");
+    std::cout << "折半查找「长江流域」匹配：" << byBasin.size() << " 座" << std::endl;
 
-    std::cout << "长江流域匹配下标：";
-    for (int index : basinIndexes) {
-        std::cout << index << " ";
-    }
+    // 快速排序（按总库容降序）
+    std::vector<Reservoir> byCapacity = data;
+    quickSortByCapacity(byCapacity);
+    std::cout << "快排降序后库容：";
+    for (const auto& r : byCapacity) std::cout << r.totalCapacity << " ";
+    std::cout << std::endl;
+
+    // 归并排序（按建成年份升序）
+    std::vector<Reservoir> byYear = data;
+    mergeSortByYear(byYear);
+    std::cout << "归并升序后年份：";
+    for (const auto& r : byYear) std::cout << r.buildYear << " ";
     std::cout << std::endl;
 
     return 0;
